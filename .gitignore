@@ -1,0 +1,25 @@
+node_modules
+dist
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+supabase/.env.notifications
+senha do banco
+
+.vercel
+.npm-cache/
+*.log
+.env.*
+!.env.example
+whatsapp-bot/auth_info*/
+whatsapp-bot/.env
+whatsapp-bot/.env.*
+!whatsapp-bot/.env.example
+supabase/.temp/
+.agents/
+.codex/
+.aws/
+.env*
+!.env.example
+!whatsapp-bot/.env.example

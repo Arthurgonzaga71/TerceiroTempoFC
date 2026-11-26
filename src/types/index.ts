@@ -1,0 +1,14 @@
+export type Role='ADMIN'|'PLAYER'
+export interface Profile{id:string;organization_id:string|null;full_name:string;role:Role;avatar_url:string|null;player_id:string|null}
+export interface Player{id:string;first_name:string;last_name:string;nickname:string|null;photo_url:string|null;shirt_number:number|null;primary_position:string;team_name:string|null;matches:number;wins:number;draws:number;losses:number;goals:number;assists:number;goal_participations?:number;rating:number;principal_rating?:number|null;mvp_count:number;active:boolean;saves?:number;penalties_saved?:number;tackles?:number;interceptions?:number;dribbles?:number;yellow_cards?:number;red_cards?:number;blue_cards?:number;fouls?:number;own_goals?:number;best_defender?:number;best_forward?:number;best_midfielder?:number;best_goalkeeper?:number}
+export interface Match{id:string;starts_at:string;ends_at?:string|null;title?:string;venue:string|null;status:'SCHEDULED'|'LIVE'|'FINISHED'|'CANCELLED';home_team:string|null;away_team:string|null;home_score:number|null;away_score:number|null;generated_automatically?:boolean;confirmed_count?:number;guest_count?:number}
+export interface MatchAttendance{match_id:string;player_id:string;status:'PENDING'|'CONFIRMED'|'DECLINED';source:'APP'|'WHATSAPP'|'ADMIN';updated_at:string}
+export interface MatchGuest{id:string;match_id:string;invited_by_player_id:string;name:string;position:string|null;confirmed:boolean;created_at:string}
+export interface FeedItem{id:string;kind:string;message:string;created_at:string}
+export interface TrendPoint{label:string;goals:number;assists:number;rating:number}
+export type WeeklyAwardStatus='PREPARING'|'SENT'|'PARTIAL'|'FAILED'|'CLOSED'
+export type WeeklyAwardCategory='MVP'|'GOALKEEPER'|'DEFENDER'|'MIDFIELDER'|'FORWARD'
+export interface Notification{id:string;organization_id:string;title:string;body:string;url:string;created_at:string}
+export interface UserDevice{id:string;user_id:string;device_id:string;device_name:string;user_agent:string|null;first_seen_at:string;last_seen_at:string;access_count:number;active:boolean}
+export interface WeeklyAward{id:string;organization_id:string;baba_date:string;status:WeeklyAwardStatus;created_at:string;sent_at:string|null}
+export interface WeeklyAwardPoll{id:string;award_id:string;category:WeeklyAwardCategory;question:string;evolution_message_id:string|null;status:'PENDING'|'SENT'|'FAILED';error:string|null;sent_at:string|null;created_at:string}

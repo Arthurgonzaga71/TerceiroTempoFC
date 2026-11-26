@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.rank_ball_sn5m.twa",
+      "sha256_cert_fingerprints": [
+        "AF:C0:19:F1:B7:E3:DE:F6:EB:59:18:E7:5A:67:17:D7:C1:DD:E0:2C:32:CB:DA:80:22:73:D3:04:DC:D6:BF:19"
+      ]
+    }
+  }
+]

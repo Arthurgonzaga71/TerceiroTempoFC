@@ -1,0 +1,15 @@
+whatsapp-bot/
+supabase/
+scripts/
+tests/
+.env
+.env.*
+*.log
+*.tsbuildinfo
+node_modules/
+.npm-cache/
+dist/
+.git/
+.agents/
+.codex/
+.aws/

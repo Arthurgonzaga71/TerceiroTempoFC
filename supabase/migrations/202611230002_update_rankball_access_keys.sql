@@ -1,0 +1,2 @@
+-- A atualização de chaves é realizada diretamente no ambiente privado.
+-- Os hashes reais não devem ser mantidos em um repositório público.
