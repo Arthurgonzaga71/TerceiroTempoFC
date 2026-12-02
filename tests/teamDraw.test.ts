@@ -15,7 +15,16 @@ test('distribui jogadores uma vez e divide goleiros entre times', () => {
   assert.deepEqual(teams.flatMap(team => team.players.map(p => p.id)).sort(), players.map(p => p.id).sort())
 })
 
-test('mantém nota zero ao calcular a força do time', () => {
-  const teams = balanceTeams([player('zero', 'Meia', 0), player('dez', 'Meia', 10)], 2)
-  assert.deepEqual(teams.map(team => team.score).sort((a, b) => a - b), [0, 10])
+test('usa o GER, preservando zero, ao calcular a força do time', () => {
+  const zero = { ...player('zero', 'Meia', 0), card_ger: 0 }
+  const maior = { ...player('maior', 'Meia', 10), card_ger: 99 }
+  const teams = balanceTeams([zero, maior], 2)
+  assert.deepEqual(teams.map(team => team.score).sort((a, b) => a - b), [0, 99])
+})
+
+test('usa GER inicial para jogador sem nota e converte nota existente', () => {
+  const semNota = player('sem', 'Meia', 0)
+  const avaliado = { ...player('avaliado', 'Meia', 7.5), has_rating: true }
+  const teams = balanceTeams([semNota, avaliado], 2)
+  assert.deepEqual(teams.map(team => team.score).sort((a, b) => a - b), [50, 75])
 })

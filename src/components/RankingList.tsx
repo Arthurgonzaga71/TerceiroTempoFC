@@ -7,7 +7,7 @@ export default function RankingList({ players, metric = 'goals', suffix = 'gols'
   if (!players.length) return <Empty title="Nenhum jogador encontrado" text="Experimente buscar por outro nome." />
   return <div className="panel overflow-hidden">
     {players.slice(0, limit).map((p, i) => <Link to={`/jogadores/${p.id}`} key={p.id} className="ranking-row group">
-      <span className={`ranking-position ${i < 3 ? 'ranking-position-top' : ''}`}>{String(i + 1).padStart(2, '0')}</span>
+      <span className={`ranking-position ${i < 3 ? 'ranking-position-top' : ''}`}>{String(players.findIndex(other => other[metric] === p[metric]) + 1).padStart(2, '0')}</span>
       <Avatar name={p.nickname || p.first_name} src={p.photo_url} size="md" />
       <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-white">{`${p.first_name} ${p.last_name}`.trim()}</p><p className="mt-1 truncate text-xs text-white/55">{p.primary_position} · {p.matches} jogos</p></div>
       <div className="text-right"><p className="font-display text-lg font-extrabold leading-none">{String(p[metric] ?? 0)}</p><p className="mt-1 text-xs text-white/50">{suffix}</p></div>

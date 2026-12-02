@@ -1,49 +1,39 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Search, Trophy } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import { usePlayers } from '@/hooks/useData'
+import { useAuth } from '@/contexts/AuthContext'
 import { isConfigured } from '@/lib/supabase'
-import { Loading, PageTitle, Setup } from '@/components/ui'
-import RankingList from '@/components/RankingList'
+import { Avatar, Empty, Loading, PageTitle, Setup } from '@/components/ui'
+import { matchesPlayerSearch } from '@/utils/playerSearch'
+import type { Player } from '@/types'
 
-const cats = [['Gols', 'goals', 'gols'], ['Assistências', 'assists', 'assist.'], ['Cartões amarelos', 'yellow_cards', 'cartões'], ['Cartões azuis', 'blue_cards', 'cartões'], ['Cartões vermelhos', 'red_cards', 'cartões'], ['Craque da partida', 'mvp_count', 'vezes'], ['Melhor zagueiro', 'best_defender', 'vezes'], ['Melhor meia', 'best_midfielder', 'vezes'], ['Melhor atacante', 'best_forward', 'vezes'], ['Melhor goleiro', 'best_goalkeeper', 'vezes']] as const
-// Mesmas posições consideradas nas enquetes do bot.
-const positionFilters: Record<string, RegExp> = {
-  best_defender: /ZAGUEIR|DEFENSOR|DEFENDER|LATERAL/i,
-  best_midfielder: /MEIA|VOLANTE|MEIO|MIDFIELD/i,
-  best_forward: /ATAC|PONTA|CENTROAVANTE|FORWARD/i,
-  best_goalkeeper: /GOLEIR|GOALKEEPER/i,
-}
+const categories = [['Gols','goals','gols'],['Assistências','assists','assistências'],['Craque','mvp_count','vezes'],['GER','card_ger','GER'],['Partidas','matches','partidas'],['Cartões amarelos','yellow_cards','cartões'],['Cartões azuis','blue_cards','cartões'],['Cartões vermelhos','red_cards','cartões'],['Melhor zagueiro','best_defender','vezes'],['Melhor meia','best_midfielder','vezes'],['Melhor atacante','best_forward','vezes'],['Melhor goleiro','best_goalkeeper','vezes']] as const
+const positionFilters: Record<string, RegExp> = { best_defender:/ZAGUEIR|DEFENSOR|DEFENDER|LATERAL/i, best_midfielder:/MEIA|VOLANTE|MEIO|MIDFIELD/i, best_forward:/ATAC|PONTA|CENTROAVANTE|FORWARD/i, best_goalkeeper:/GOLEIR|GOALKEEPER/i }
+const name = (p: Player) => `${p.first_name} ${p.last_name}`.trim()
 
 export default function Rankings() {
-  const { data = [], isLoading, isError } = usePlayers()
-  const [cat, setCat] = useState(0)
-  const [q, setQ] = useState('')
-  const players = useMemo(() => {
-    const metric = cats[cat][1]
-    const position = positionFilters[metric]
-    const search = q.trim().toLocaleLowerCase('pt-BR')
-    return data.filter(p =>
-      (!position || position.test(p.primary_position || '')) &&
-      `${p.first_name} ${p.last_name} ${p.nickname || ''}`.toLocaleLowerCase('pt-BR').includes(search)
-    ).sort((a, b) => Number(b[metric] ?? 0) - Number(a[metric] ?? 0))
-  }, [data, q, cat])
-  return <><PageTitle eyebrow="Os números contam a história" title="Rankings" />
-    {!isConfigured ? <Setup /> : <>
-      <div className="section-banner mb-6"><div className="relative z-10"><p className="label text-pitch-400">DESTAQUES DA TURMA</p><h2 className="mt-3 font-display text-2xl font-extrabold">Quem está no topo?</h2><p className="mt-2 max-w-lg text-sm leading-6 text-white/65">Escolha uma categoria e acompanhe o desempenho da galera.</p></div><Trophy className="section-banner-icon" size={120} strokeWidth={1} /></div>
-      <div className="mb-5 flex items-center justify-between gap-3"><div><p className="font-display font-extrabold">Categorias</p><p className="mt-1 text-xs text-white/55">Deslize para ver todas</p></div><span className="text-xs text-white/50">{players.length} jogadores</span></div>
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <div className="flex max-w-full gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Categorias de ranking">{cats.slice(0, 6).map((x, i) => <button key={x[0]} onClick={() => setCat(i)} aria-pressed={cat === i} className={'category-pill whitespace-nowrap ' + (cat === i ? 'category-pill-active' : '')}>{x[0]}</button>)}</div>
-        <label className="relative block w-full sm:w-56">
-          <span className="sr-only">Escolher ranking por posição</span>
-          <select className="field appearance-none pr-10" value={cat >= 6 ? String(cat) : ''} onChange={e => { if (e.target.value) setCat(Number(e.target.value)) }}>
-            <option value="" disabled>Escolher posição</option>
-            {cats.slice(6).map((category, index) => <option key={category[1]} value={String(index + 6)}>{category[0]}</option>)}
-          </select>
-          <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-pitch-400" />
-        </label>
-      </div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4"><div><p className="label">CLASSIFICAÇÃO</p><h2 className="mt-1 font-display text-xl font-extrabold">{cats[cat][0]}</h2></div><label className="relative w-full sm:w-64"><span className="sr-only">Buscar jogador</span><Search className="absolute left-4 top-3.5 text-white/45" size={18} /><input className="field pl-11" placeholder="Buscar jogador" value={q} onChange={e => setQ(e.target.value)} /></label></div>
-      {isLoading ? <Loading /> : isError ? <div className="panel p-6 text-sm text-white/70">Não foi possível carregar o ranking. Tente novamente em instantes.</div> : <RankingList players={players} metric={cats[cat][1]} suffix={cats[cat][2]} limit={players.length} />}
+  const { data = [], isLoading, isError, refetch, isRefetchError } = usePlayers()
+  const { profile } = useAuth()
+  const [cat, setCat] = useState(0), [q, setQ] = useState('')
+  const metric = categories[cat][1]
+  const ranked = useMemo(() => {
+    const pos = positionFilters[metric]
+    const sorted = data.filter(p => !pos || pos.test(p.primary_position || '')).filter(p => p[metric] != null).sort((a,b) => Number(b[metric]) - Number(a[metric]) || name(a).localeCompare(name(b), 'pt-BR'))
+    return sorted.map((player, index) => ({ player, rank: sorted.findIndex(other => Number(other[metric]) === Number(player[metric])) + 1 }))
+  }, [data, metric])
+  const shown = ranked.filter(({player}) => matchesPlayerSearch(player, q))
+  const own = ranked.find(row => row.player.id === profile?.player_id)
+  const score = (p: Player) => metric === 'card_ger' ? Number(p[metric]).toLocaleString('pt-BR', {maximumFractionDigits:2}) : String(p[metric])
+  return <><PageTitle eyebrow="Os números contam a história" title="Rankings" />{!isConfigured ? <Setup /> : <>
+    <div className="mb-5"><h2 className="font-display text-xl font-extrabold">Classificação do elenco</h2><p className="mt-1 text-sm text-white/60">Histórico completo registrado · GER atual · somente jogadores ativos</p></div>
+    <div className="mb-5 flex gap-2 overflow-x-auto pb-2" aria-label="Categorias de ranking">{categories.map(([label],i) => <button type="button" key={label} onClick={() => setCat(i)} aria-pressed={cat===i} className={'category-pill whitespace-nowrap '+(cat===i?'category-pill-active':'')}>{label}</button>)}</div>
+    {isRefetchError && <p className="mb-4 text-sm text-amber-300">Não foi possível atualizar; os dados exibidos podem estar desatualizados. <button onClick={() => void refetch()} className="underline">Tentar novamente</button></p>}
+    {isLoading ? <Loading /> : isError ? <div className="panel p-6">Não foi possível carregar o ranking. <button className="underline" onClick={() => void refetch()}>Tentar novamente</button></div> : <>
+      {own && <Link to={`/jogadores/${own.player.id}`} className="panel mb-5 flex items-center gap-4 border border-pitch-400/30 p-4"><span className="text-pitch-400 font-extrabold">{own.rank}º</span><div className="flex-1"><p className="font-bold">Sua posição</p><p className="text-xs text-white/60">{categories[cat][0]} · {score(own.player)} {categories[cat][2]}</p></div><Avatar name={name(own.player)} src={own.player.photo_url} /></Link>}
+      {!q && ranked.length > 0 && <div className="mb-6 grid gap-3 sm:grid-cols-3">{ranked.slice(0,3).map(({player,rank}) => <Link key={player.id} to={`/jogadores/${player.id}`} className="panel flex items-center gap-3 border border-pitch-400/20 p-4"><span className="font-display text-xl font-extrabold text-pitch-400">{rank}º</span><Avatar name={name(player)} src={player.photo_url} /><div className="min-w-0 flex-1"><p className="break-words font-bold">{name(player)}</p><p className="text-sm text-white/60">{score(player)} {categories[cat][2]}</p></div></Link>)}</div>}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="label">CLASSIFICAÇÃO</p><h2 className="mt-1 font-display text-lg font-extrabold">{categories[cat][0]}</h2></div><label className="relative w-full sm:w-64"><span className="sr-only">Buscar jogador</span><Search className="absolute left-4 top-3.5 text-white/45" size={18}/><input className="field pl-11" placeholder="Buscar jogador" value={q} onChange={e => setQ(e.target.value)}/></label></div>
+      {shown.length ? <div className="panel overflow-hidden">{shown.map(({player,rank}) => <Link to={`/jogadores/${player.id}`} key={player.id} className={`ranking-row ${player.id===profile?.player_id?'bg-pitch-400/10':''}`}><span className={`ranking-position ${rank<=3?'ranking-position-top':''}`}>{rank}º</span><Avatar name={name(player)} src={player.photo_url}/><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold">{name(player)} {player.id===profile?.player_id && <span className="text-pitch-400">· Você</span>}</p><p className="mt-1 text-xs text-white/60">{player.primary_position || 'Posição não informada'}</p></div><div className="text-right"><strong>{score(player)}</strong><p className="text-xs text-white/60">{categories[cat][2]}</p></div></Link>)}</div> : <Empty title="Nenhum jogador encontrado" text="Tente outra busca ou categoria." />}
     </>}
-  </>
+  </>}</>
 }

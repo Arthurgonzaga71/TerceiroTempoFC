@@ -2,15 +2,11 @@ services:
   - type: web
     name: rankball-whatsapp-bot-web
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
     rootDir: whatsapp-bot
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
-    disk:
-      name: rankball-whatsapp-session
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: SUPABASE_URL
         sync: false
@@ -18,5 +14,7 @@ services:
         sync: false
       - key: BOT_QR_TOKEN
         sync: false
-      - key: BAILEYS_AUTH_DIR
-        value: /var/data/auth_info
+      - key: PANEL_ORIGIN
+        sync: false
+      - key: BOT_AUTH_STORE
+        value: supabase

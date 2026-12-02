@@ -1,0 +1,5 @@
+﻿import { brazilianClubs, clubCrest } from '@/lib/brazilianClubs'
+export default function ClubFields({club,crest,onClub,onCrest}:{club:string;crest:string;onClub:(v:string)=>void;onCrest:(v:string)=>void}) {
+ const url=clubCrest(club,crest)
+ return <div className="grid gap-3"><label className="text-sm">Time brasileiro<input list="brazilian-clubs" className="field mt-1" placeholder="Digite ou escolha seu clube" value={club} onChange={e=>{onClub(e.target.value);onCrest('')}}/></label><datalist id="brazilian-clubs">{brazilianClubs.map(name=><option key={name} value={name}/>)}</datalist>{club&&!clubCrest(club,null)&&<label className="text-sm">Link do escudo para outro clube<input type="url" className="field mt-1" placeholder="https://..." value={crest} onChange={e=>onCrest(e.target.value)}/><span className="mt-1 block text-xs text-white/50">Este clube ainda não está na lista de escudos automáticos.</span></label>}{url&&<img key={url} className="h-14 w-14 object-contain" src={url} alt={`Escudo de ${club}`} onError={e=>{e.currentTarget.style.visibility='hidden'}}/>}</div>
+}

@@ -24,11 +24,18 @@ No Render, crie um **Blueprint** apontando para `render.yaml`. Ele já cria um B
 
 ## Comandos
 
-- `PRESENTE`, `VOU`, `SIM` ou `CONFIRMO`: confirma a presença na próxima partida.
-- `NÃO VOU`, `NAO VOU`, `NÃO` ou `AUSENTE`: registra ausência.
-- `LISTA`: mostra os confirmados no grupo autorizado.
+- `!vou`, `!presente` ou `!confirmo`: confirma presença na próxima partida.
+- `!naovou` ou `!não vou`: registra ausência; `!lesao` informa lesão ou doença.
+- `!lista`, `!resumo`, `!confirmados`, `!pendentes` e `!ausentes`: consultam a lista.
+- `!convidado Nome`, `!meusconvidados` e `!removerconvidado Nome`: indicam, consultam e removem seus convidados.
+- `!estatisticas`, `!gols`, `!assistencias`, `!partidas`, `!craque`, `!media` e `!ultimojogo`: consultam o histórico.
+- `!ger`, `!atributos`, `!perfil`, `!rankinggols`, `!rankingassistencias` e `!minhaposicao`: consultam dados do jogador e rankings.
+- `!mensalidade` e `!pix` funcionam apenas no privado. Configure `APP_URL` para que `!perfil` forneça um link.
+- `!ajuda` ou `!comandos`: mostra a lista atualizada. Todos os comandos exigem `!`.
 
 O bot aceita mensagens privadas de números vinculados e mensagens do grupo cadastrado. Mudanças realizadas pelo app são recebidas em tempo real e confirmadas ao número vinculado.
+
+As migrações `202612020003_mvp_poll_pages.sql`, `202612020004_whatsapp_idempotent_guest.sql` e `202612020005_whatsapp_presence_polls.sql` devem ser aplicadas antes de iniciar esta versão. A votação geral de craque inclui os jogadores ativos de todas as posições; caso haja mais de 12 candidatos, é dividida em partes e cada pessoa deve votar em apenas uma delas. A apuração considera no máximo um voto por pessoa em cada categoria.
 
 ## Cadastro inicial no banco
 

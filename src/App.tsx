@@ -10,11 +10,14 @@ import Hall from'@/pages/Hall'
 import Login from'@/pages/Login'
 import Admin from'@/pages/Admin'
 import AdminUsers from'@/pages/AdminUsers'
+import AdminAttributes from'@/pages/AdminAttributes'
 import Profile from'@/pages/Profile'
+import Evaluations from'@/pages/Evaluations'
+import Finance from'@/pages/Finance'
 import Register from'@/pages/Register'
 import Landing from'@/pages/Landing'
 import{useAuth}from'@/contexts/AuthContext'
 import{Loading}from'@/components/ui'
 import DeviceGate from'@/components/DeviceGate'
-export default function App(){return <Routes><Route path="/" element={<Landing/>}/><Route path="/login" element={<Login/>}/><Route path="/cadastro" element={<Register/>}/><Route element={<ProtectedLayout/>}><Route path="app" element={<Dashboard/>}/><Route path="rankings" element={<Rankings/>}/><Route path="jogadores" element={<Players/>}/><Route path="jogadores/:id" element={<PlayerProfile/>}/><Route path="partidas" element={<Matches/>}/><Route path="comparar" element={<Compare/>}/><Route path="hall-da-fama" element={<Hall/>}/><Route path="perfil" element={<Profile/>}/><Route path="admin" element={<Admin/>}/><Route path="admin/usuarios" element={<AdminUsers/>}/><Route path="*" element={<Navigate to="/app" replace/>}/></Route></Routes>}
+export default function App(){return <Routes><Route path="/" element={<Landing/>}/><Route path="/login" element={<Login/>}/><Route path="/cadastro" element={<Register/>}/><Route element={<ProtectedLayout/>}><Route path="app" element={<Dashboard/>}/><Route path="rankings" element={<Rankings/>}/><Route path="jogadores" element={<Players/>}/><Route path="jogadores/:id" element={<PlayerProfile/>}/><Route path="partidas" element={<Matches/>}/><Route path="comparar" element={<Compare/>}/><Route path="hall-da-fama" element={<Hall/>}/><Route path="perfil" element={<Profile/>}/><Route path="avaliacoes" element={<Evaluations/>}/><Route path="financeiro" element={<Finance/>}/><Route path="admin" element={<Admin/>}/><Route path="admin/usuarios" element={<AdminUsers/>}/><Route path="admin/atributos" element={<AdminAttributes/>}/><Route path="admin/atributos/:playerId" element={<AdminAttributes/>}/><Route path="*" element={<Navigate to="/app" replace/>}/></Route></Routes>}
 function ProtectedLayout(){const{session,loading}=useAuth();if(loading)return <Loading/>;return session?<DeviceGate><Layout/></DeviceGate>:<Navigate to="/login" replace/>}
