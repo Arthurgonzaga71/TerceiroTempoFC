@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rankball-whatsapp-bot-web
+    name: rankball-whatsapp-bot-web 
     runtime: node
     plan: free
     rootDir: whatsapp-bot

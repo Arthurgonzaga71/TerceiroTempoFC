@@ -2,6 +2,9 @@ import 'dotenv/config'
 import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { timingSafeEqual } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const token = process.env.BOT_QR_TOKEN
 if (!token || token.length < 24) throw new Error('BOT_QR_TOKEN precisa ter pelo menos 24 caracteres.')
@@ -16,6 +19,9 @@ let restartTimer = null
 let restartAttempts = 0
 let lastStartedAt = null
 let lastStoppedAt = null
+const sessionFile=path.join(process.cwd(),'auth_info_desktop_current.json')
+function readLocalSession(){try{const value=JSON.parse(fs.readFileSync(sessionFile,'utf8'));return typeof value.id==='string'&&/^[0-9a-f-]{36}$/i.test(value.id)?value:null}catch{return null}}
+let localSession=readLocalSession()
 
 function authorized(value) {
   const actual = Buffer.from(value || '')
@@ -28,7 +34,7 @@ function startBot() {
   stopping = false
   lastStartedAt = new Date().toISOString()
   const processChild = spawn(process.execPath, ['src/index.mjs'], {
-    env: { ...process.env, PORT: String(childPort), BOT_BIND_HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe']
+    env: { ...process.env, PORT: String(childPort), BOT_BIND_HOST: '127.0.0.1', ...(localSession?{BAILEYS_AUTH_DIR:`./auth_info_desktop_${localSession.id}`,BOT_SESSION_ID:`desktop-${localSession.id}`}:{}) }, stdio: ['ignore', 'pipe', 'pipe']
   })
   child = processChild
   processChild.stdout.on('data', chunk => process.stdout.write(chunk))
@@ -61,6 +67,27 @@ const server = http.createServer(async (req, res) => {
   }
   if (path === '/api/start' && req.method === 'POST') { lastError = ''; startBot(); res.writeHead(202); return res.end() }
   if (path === '/api/stop' && req.method === 'POST') { stopBot(); res.writeHead(202); return res.end() }
+  if (path === '/api/new-qr' && req.method === 'POST') {
+    if(process.env.BOT_PROVIDER==='evolution'){res.writeHead(400);return res.end('A renovação de sessão pela Evolution ainda não está disponível neste painel.')}
+    if(child){
+      let state
+      try{const response=await childRequest('/health');if(!response.ok)throw Error('health');state=await response.json()}catch{res.writeHead(503);return res.end('Não foi possível verificar a conexão. Tente novamente.')}
+      if(state.whatsappConnected){res.writeHead(409);return res.end('O WhatsApp já está conectado. Não é necessário gerar outro QR.')}
+      const previous=child
+      const exited=new Promise(resolve=>previous.once('exit',()=>resolve(true)))
+      stopBot()
+      const stopped=await Promise.race([exited,new Promise(resolve=>setTimeout(()=>resolve(false),5000))])
+      if(!stopped){res.writeHead(503);return res.end('O bot ainda está encerrando. Tente novamente em instantes.')}
+    }
+    try{
+      const next={id:randomUUID()}
+      fs.writeFileSync(sessionFile,JSON.stringify(next),{mode:0o600})
+      localSession=next
+      lastError=''
+      startBot()
+      res.writeHead(202);return res.end('Uma nova sessão está iniciando; o QR aparecerá quando estiver pronto.')
+    }catch(error){startBot();res.writeHead(500);return res.end('Não foi possível iniciar uma nova sessão. A sessão anterior foi preservada.')}
+  }
   if (path === '/api/groups' && req.method === 'GET') {
     if (!child) { res.writeHead(409); return res.end('Inicie o bot primeiro.') }
     try {

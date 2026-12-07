@@ -1,0 +1,13 @@
+{
+  "name": "terceiro-tempo-bot-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Painel local do bot Terceiro Tempo",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "node launch.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0"
+  }
+}

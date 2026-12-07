@@ -1,0 +1,6 @@
+const { spawn } = require('node:child_process')
+const path = require('node:path')
+const desktop = path.resolve(__dirname, '../bot-desktop')
+const child = spawn(process.execPath, ['launch.cjs'], { cwd: desktop, env: { ...process.env, BOT_DESKTOP_PORT: '3200' }, stdio: 'inherit' })
+child.on('error', error => { console.error('Não foi possível abrir o painel:', error.message); process.exitCode = 1 })
+child.on('exit', code => { process.exitCode = code ?? 1 })
